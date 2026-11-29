@@ -1,43 +1,47 @@
 // =====================================================
-// app.js - CONTROL DE MÚSICA (AUDIO LOCAL) - CORREGIDO
+// app.js - AUDIO CON PRIMER CLIC/SCROLL
 // =====================================================
 
 document.addEventListener('DOMContentLoaded', function() {
-    const musicaBtn = document.getElementById('musica-btn');
     const audio = document.getElementById('audio-fondo');
 
-    // Verificar que los elementos existen
-    if (!musicaBtn || !audio) {
-        console.error('❌ Botón o audio no encontrado');
+    if (!audio) {
+        console.error('❌ Elemento de audio no encontrado');
         return;
     }
 
-    // Ajustes del audio
-    audio.volume = 0.5; // Volumen al 50% (ajústalo a tu gusto)
-    audio.loop = true;   // Que se repita
+    // Ajustes
+    audio.volume = 0.5; // Volumen al 50% (ajústalo si quieres)
+    audio.loop = true;  // Repetir siempre
 
-    // Evento del botón
-    musicaBtn.addEventListener('click', function() {
-        console.log('🔄 Click en botón de música');
+    // Bandera para no activar dos veces
+    let musicaIniciada = false;
 
-        if (audio.paused) {
-            audio.play()
-                .then(() => {
-                    musicaBtn.innerHTML = '🔇 Desactivar Música';
-                    musicaBtn.classList.add('activo');
-                    console.log('✅ Música activada');
-                })
-                .catch(error => {
-                    console.error('❌ Error al reproducir audio:', error);
-                    alert('No se pudo reproducir el audio. Verifica que el archivo exista.');
-                });
-        } else {
-            audio.pause();
-            musicaBtn.innerHTML = '🎵 Activar Música';
-            musicaBtn.classList.remove('activo');
-            console.log('🔇 Música desactivada');
-        }
-    });
+    // Función que intenta reproducir el audio
+    function iniciarMusica() {
+        if (musicaIniciada) return;
+
+        audio.play()
+            .then(() => {
+                musicaIniciada = true;
+                console.log('✅ Música iniciada tras interacción del usuario');
+                // Quitar los listeners una vez logrado
+                document.removeEventListener('click', iniciarMusica);
+                document.removeEventListener('touchstart', iniciarMusica);
+                document.removeEventListener('keydown', iniciarMusica);
+                window.removeEventListener('scroll', iniciarMusica);
+            })
+            .catch(error => {
+                console.error('❌ No se pudo reproducir el audio:', error);
+                // Si falla, dejamos los listeners para reintentar en el próximo gesto
+            });
+    }
+
+    // Escuchar el primer gesto del usuario en cualquier parte de la página
+    document.addEventListener('click', iniciarMusica);
+    document.addEventListener('touchstart', iniciarMusica); // móviles
+    document.addEventListener('keydown', iniciarMusica);   // teclado
+    window.addEventListener('scroll', iniciarMusica);      // scroll
 });
 
 // =====================================================
@@ -59,7 +63,7 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
 // 3. CONTADOR DE DÍAS PARA EL EVENTO
 // =====================================================
 function calcularDias() {
-    const fechaEvento = new Date('2027-02-27T20:00:00'); // Ajustada a la fecha de tu HTML
+    const fechaEvento = new Date('2027-02-27T20:00:00');
     const fechaActual = new Date();
     const diferencia = fechaEvento - fechaActual;
 
@@ -100,4 +104,4 @@ window.addEventListener('error', function(e) {
 });
 
 console.log('🎀 ¡Bienvenido al sitio de los 15 años de Mariana!');
-console.log('🎵 Para activar la música, haz clic en el botón flotante.');
+console.log('🎵 La música se activará con el primer clic o scroll.');
