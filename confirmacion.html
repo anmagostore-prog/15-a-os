@@ -3,47 +3,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>📝 Confirmar Asistencia - 15 Años</title>
-    
-    <link rel="stylesheet" href="styles.css">
-    
-    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Quicksand:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    
-    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
-    
-    <script>
-        const firebaseConfig = {
-            apiKey: "AIzaSyCzsQI6QGv7Ksg097jS1hpMPIPXQR2yZQg",
-            authDomain: "fiesta-15-anos-mariana.firebaseapp.com",
-            projectId: "fiesta-15-anos-mariana",
-            storageBucket: "fiesta-15-anos-mariana.firebasestorage.app",
-            messagingSenderId: "859702756674",
-            appId: "1:859702756674:web:c91d4f0a139a59a746f4db"
-        };
+    <title>💌 Confirmar Asistencia - 15 Años de Mariana</title>
 
-        firebase.initializeApp(firebaseConfig);
-        window.db = firebase.firestore();
-        
-        console.log('🔥 Firebase conectado correctamente');
-        console.log('📁 Colección: "grupos"');
-    </script>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Quicksand:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
 
-    <!-- BOTÓN DE MÚSICA -->
+    <!-- BOTÓN DE MÚSICA (opcional, igual que en el index) -->
     <button id="musica-btn" class="music-button">
         🎵 Activar Música
     </button>
 
-    <!-- REPRODUCTOR DE YOUTUBE -->
-    <div id="youtube-audio" style="position: absolute; width: 1px; height: 1px; overflow: hidden; top: -1000px; left: -1000px;">
-        <iframe 
-            id="audio-iframe"
-            src="https://www.youtube.com/embed/fZSZMp32XaA?autoplay=0&mute=0&controls=0&loop=1&playlist=fZSZMp32XaA&enablejsapi=1" 
-            allow="autoplay; encrypted-media">
-        </iframe>
-    </div>
+    <!-- AUDIO LOCAL (igual que en el index; opcional aquí) -->
+    <audio id="audio-fondo" loop>
+        <source src="audio.acc" type="audio/aac">
+        Tu navegador no soporta audio.
+    </audio>
 
     <!-- ENCABEZADO -->
     <header class="header-principal">
@@ -53,13 +29,13 @@
                 <span class="flor">🌺</span>
                 <span class="flor">🌸</span>
             </div>
-            
+
             <h1 class="titulo-principal">
-                <span class="titulo-pequeno">Confirma tu</span>
-                <span class="titulo-grande" style="font-size: 3.5rem;">Asistencia</span>
-                <span class="titulo-nombre">✨ ¡Te esperamos! ✨</span>
+                <span class="titulo-pequeno">15 Años de</span>
+                <span class="titulo-grande" style="font-size: 3.2rem;">Mariana</span>
+                <span class="titulo-nombre">💌 Confirma tu asistencia</span>
             </h1>
-            
+
             <div class="decoracion-inferior">
                 <span class="estrella">✨</span>
                 <span class="estrella">🌟</span>
@@ -68,152 +44,80 @@
         </div>
     </header>
 
-    <!-- FORMULARIO -->
+    <!-- CONTENIDO PRINCIPAL -->
     <section class="seccion-formulario">
         <div class="formulario-container">
-            
-            <div style="background: #FEF3C7; padding: 15px; border-radius: 10px; border-left: 4px solid #F59E0B; margin-bottom: 15px;">
-                <p style="color: #92400E; font-size: 0.95rem; margin: 0; line-height: 1.6;">
-                    🔒 <strong>Este enlace es personal e intransferible.</strong>
-                    <br>
-                    • Solo las personas invitadas pueden confirmar asistencia.
-                    <br>
-                    • No compartas este enlace en redes sociales o grupos públicos.
-                    <br>
-                    • Cada persona debe aparecer en <strong>UN SOLO</strong> grupo.
-                    <br>
-                    • Si necesitas ayuda, contáctanos al <strong>+57 300 649 8710</strong>.
+
+            <!-- ESTADO: CARGANDO -->
+            <div id="estado-cargando" style="text-align:center; padding:40px 20px;">
+                <p style="font-size:1.2rem; color:#7C3AED;">⏳ Cargando tu invitación...</p>
+            </div>
+
+            <!-- ESTADO: ERROR (código inválido) -->
+            <div id="estado-error" style="display:none; text-align:center; padding:30px 20px;">
+                <div style="background:#FEE2E2; border:2px solid #EF4444; border-radius:14px; padding:25px;">
+                    <p style="font-size:1.3rem; color:#991B1B; margin:0 0 10px;">
+                        ❌ Este enlace no es válido
+                    </p>
+                    <p style="color:#7F1D1D; margin:0;">
+                        Si crees que es un error, contáctanos al
+                        <a href="tel:+573006498710" style="color:#7C3AED; font-weight:700;">+57 300 649 8710</a>.
+                    </p>
+                </div>
+            </div>
+
+            <!-- ESTADO: YA CONFIRMADO -->
+            <div id="estado-ya-confirmado" style="display:none; text-align:center; padding:30px 20px;">
+                <div style="background:#D1FAE5; border:2px solid #10B981; border-radius:14px; padding:25px;">
+                    <p id="mensaje-ya-confirmado" style="font-size:1.15rem; color:#065F46; margin:0; line-height:1.6;"></p>
+                </div>
+            </div>
+
+            <!-- ESTADO: FORMULARIO (pendiente) -->
+            <div id="estado-pendiente" style="display:none;">
+
+                <div style="background:#F3E8FF; border-left:4px solid #7C3AED; border-radius:10px; padding:15px; margin-bottom:20px;">
+                    <p id="saludo-invitado" style="color:#4B2B5C; font-size:1.15rem; margin:0; line-height:1.6;"></p>
+                </div>
+
+                <div style="text-align:center; margin:25px 0;">
+                    <p style="color:#6B4F7C; font-size:1rem; margin-bottom:18px;">
+                        ¿Podrás acompañarnos en esta noche tan especial?
+                    </p>
+
+                    <div style="display:flex; flex-direction:column; gap:12px; max-width:340px; margin:0 auto;">
+                        <button id="btn-si" class="btn-guardar" style="font-size:1.1rem; padding:16px;">
+                            ✅ Sí, asistiré
+                        </button>
+                        <button id="btn-no" class="btn-limpiar" style="font-size:1.1rem; padding:16px; background:#FEE2E2; color:#991B1B; border:2px solid #EF4444;">
+                            ❌ No podré asistir
+                        </button>
+                    </div>
+                </div>
+
+                <div style="background:#FEF3C7; border-left:4px solid #F59E0B; border-radius:10px; padding:15px; margin-top:25px;">
+                    <p style="color:#92400E; font-size:0.95rem; margin:0; line-height:1.6;">
+                        💬 ¿Quieres invitar a alguien más?
+                        <br>
+                        Por favor contáctanos al
+                        <a href="tel:+573006498710" style="color:#7C3AED; font-weight:700;">📞 +57 300 649 8710</a>
+                        y evaluaremos tu caso.
+                    </p>
+                </div>
+
+                <div id="mensajes" class="mensajes" style="margin-top:18px;"></div>
+            </div>
+
+            <!-- ESTADO: GRACIAS (tras confirmar) -->
+            <div id="estado-gracias" style="display:none; text-align:center; padding:30px 20px;">
+                <div style="background:#D1FAE5; border:2px solid #10B981; border-radius:14px; padding:30px 20px;">
+                    <p id="mensaje-gracias" style="font-size:1.2rem; color:#065F46; margin:0; line-height:1.7;"></p>
+                </div>
+                <p style="margin-top:25px;">
+                    <a href="index.html" class="btn-volver">🏠 Volver a la invitación</a>
                 </p>
             </div>
 
-            <div style="background: #F3E8FF; padding: 15px; border-radius: 10px; border-left: 4px solid #7C3AED; margin-bottom: 20px;">
-                <p style="color: #4B2B5C; font-size: 0.95rem; margin: 0; line-height: 1.6;">
-                    📌 <strong>¿Cómo funciona el registro?</strong>
-                    <br>
-                    • Registra solo a tu <strong>núcleo familiar</strong> (esposo/a, hijos menores, etc.).
-                    <br>
-                    • Los <strong>hijos mayores</strong> (con su propia familia) recibirán su propia invitación.
-                    <br>
-                    • Cada persona debe aparecer en <strong>UN SOLO</strong> grupo.
-                    <br>
-                    • <strong>Límite:</strong> 1 líder + 3 acompañantes por grupo.
-                </p>
-            </div>
-            
-            <div class="mensaje-bienvenida">
-                <p>💝 Completa el siguiente formulario para confirmar tu asistencia</p>
-                <p class="mensaje-pequeno">📌 Máximo <strong>4 personas</strong> por grupo familiar (1 líder + 3 acompañantes)</p>
-            </div>
-            
-            <form id="formulario-invitados" class="formulario">
-                
-                <!-- DATOS DEL LÍDER -->
-                <div class="grupo-formulario grupo-lider">
-                    <h3 class="subtitulo-formulario">
-                        <span class="icono-grupo">👑</span>
-                        Datos del Líder del Grupo
-                    </h3>
-                    
-                    <p style="color: #6B4F7C; font-size: 0.95rem; margin-bottom: 20px;">
-                        📌 El líder es la persona que coordinará al grupo familiar
-                    </p>
-                    
-                    <!-- TELÉFONO PRIMERO -->
-<div class="campo-formulario">
-    <label for="telefonoLider">📞 Teléfono del líder (WhatsApp):</label>
-    <input 
-        type="tel" 
-        id="telefonoLider" 
-        name="telefonoLider" 
-        placeholder="Ej: 3101234567"
-        required
-        inputmode="numeric"
-    >
-    <span class="campo-ayuda">📌 Usaremos este número para verificar tu registro y contactarte</span>
-</div>
-
-<!-- ✅ DIV DE VALIDACIÓN (obligatorio, aquí se muestra el resultado) -->
-<div id="validacion-lider" style="margin-bottom: 15px; font-size: 0.9rem;"></div>
-
-<!-- NOMBRE DESPUÉS -->
-<div class="campo-formulario">
-    <label for="nombreLider">Nombre completo del líder:</label>
-    <input 
-        type="text" 
-        id="nombreLider" 
-        name="nombreLider" 
-        placeholder="Ej: Carlos Gómez"
-        required
-    >
-</div>
-                </div>
-                
-                <!-- CANTIDAD DE ACOMPAÑANTES -->
-                <div class="grupo-formulario grupo-cantidad">
-                    <h3 class="subtitulo-formulario">
-                        <span class="icono-grupo">👥</span>
-                        ¿Cuántos acompañantes llevas?
-                    </h3>
-                    
-                    <div class="campo-formulario">
-                        <label for="cantidad">Número de acompañantes (máximo 3):</label>
-                        <input 
-                            type="number" 
-                            id="cantidad" 
-                            name="cantidad" 
-                            min="0" 
-                            max="3" 
-                            value="0"
-                            required
-                        >
-                        <span class="campo-ayuda">📌 Máximo <strong>3 acompañantes</strong> por grupo familiar</span>
-                    </div>
-
-                    <div style="background: #FEF3C7; padding: 12px 15px; border-radius: 10px; border-left: 4px solid #F59E0B; margin-top: 10px;">
-                        <p style="color: #92400E; font-size: 0.9rem; margin: 0;">
-                            📌 ¿Necesitas registrar a más de 3 acompañantes?
-                            <br>
-                            <strong>Contáctanos</strong> y evaluaremos tu caso: 
-                            <a href="tel:+573006498710" style="color: #7C3AED; font-weight: 600;">📞 +57 300 649 8710</a>
-                        </p>
-                    </div>
-                </div>
-                
-                <!-- CAMPOS DINÁMICOS -->
-                <div class="grupo-formulario grupo-invitados" id="grupo-invitados">
-                    <h3 class="subtitulo-formulario">
-                        <span class="icono-grupo">🎀</span>
-                        Datos de los Acompañantes
-                    </h3>
-                    
-                    <p style="color: #6B4F7C; font-size: 0.95rem; margin-bottom: 15px;">
-                        📌 Ingresa los datos de cada persona que acompañará al líder
-                    </p>
-                    
-                    <div id="contenedor-invitados">
-                        <!-- AQUÍ SE GENERAN LOS CAMPOS DINÁMICAMENTE -->
-                    </div>
-                </div>
-                
-                <!-- BOTONES -->
-                <div class="acciones-formulario">
-                    <button type="button" id="btn-guardar" class="btn-guardar">
-                        💾 Guardar Grupo Familiar
-                    </button>
-                    
-                    <button type="reset" id="btn-limpiar" class="btn-limpiar">
-                        🧹 Limpiar Formulario
-                    </button>
-                    
-                    <a href="index.html" class="btn-volver">
-                        🏠 Volver al Inicio
-                    </a>
-                </div>
-                
-                <!-- MENSAJES -->
-                <div id="mensajes" class="mensajes"></div>
-                
-            </form>
         </div>
     </section>
 
@@ -227,8 +131,8 @@
         </div>
     </footer>
 
+    <!-- SCRIPTS -->
     <script src="app.js"></script>
-    <script src="formulario.js"></script>
-    
+    <script src="confirmacion.js"></script>
 </body>
 </html>
