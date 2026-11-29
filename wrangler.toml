@@ -1,0 +1,8 @@
+name = "confirmacion-15-mariana"
+main = "worker.js"
+compatibility_date = "2025-01-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "invitados"
+database_id = "416108e2-f894-4f8e-b021-0bbff7a91b7f"
