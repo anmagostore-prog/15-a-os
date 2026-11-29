@@ -3,7 +3,7 @@
 // =====================================================
 
 // 👇 CAMBIA ESTA URL cuando tengas tu Worker desplegado
-const WORKER_URL = 'https://TU-WORKER.workers.dev';
+const WORKER_URL = 'https://confirmacion-15-mariana.anmagostore.workers.dev';
 
 // -----------------------------------------------------
 // Utilidades
