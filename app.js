@@ -1,5 +1,5 @@
 // =====================================================
-// app.js - AUDIO CON PRIMER CLIC/SCROLL
+// app.js - AUDIO CON DESBLOQUEO PARA MÓVIL Y PC
 // =====================================================
 
 document.addEventListener('DOMContentLoaded', function() {
@@ -11,37 +11,48 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     // Ajustes
-    audio.volume = 0.5; // Volumen al 50% (ajústalo si quieres)
+    audio.volume = 0.5; // Volumen al 50%
     audio.loop = true;  // Repetir siempre
 
-    // Bandera para no activar dos veces
     let musicaIniciada = false;
 
-    // Función que intenta reproducir el audio
-    function iniciarMusica() {
+    // Función de desbloqueo: reproducir silenciosamente para obtener permiso
+    function desbloquearAudio() {
         if (musicaIniciada) return;
 
+        // 1. Silenciar y reproducir para obtener "permiso de reproducción"
+        audio.muted = true;
         audio.play()
             .then(() => {
-                musicaIniciada = true;
-                console.log('✅ Música iniciada tras interacción del usuario');
-                // Quitar los listeners una vez logrado
-                document.removeEventListener('click', iniciarMusica);
-                document.removeEventListener('touchstart', iniciarMusica);
-                document.removeEventListener('keydown', iniciarMusica);
-                window.removeEventListener('scroll', iniciarMusica);
+                // 2. Desbloqueo exitoso: pausar, restaurar sonido y reiniciar
+                audio.pause();
+                audio.muted = false;
+                audio.currentTime = 0;
+
+                // 3. Reproducción oficial con sonido
+                return audio.play();
             })
-            .catch(error => {
-                console.error('❌ No se pudo reproducir el audio:', error);
-                // Si falla, dejamos los listeners para reintentar en el próximo gesto
+            .then(() => {
+                musicaIniciada = true;
+                console.log('✅ Música iniciada correctamente');
+                limpiarListeners();
+            })
+            .catch(err => {
+                console.error('❌ Error al reproducir audio:', err);
+                audio.muted = false; // Restaurar por si acaso
             });
     }
 
-    // Escuchar el primer gesto del usuario en cualquier parte de la página
-    document.addEventListener('click', iniciarMusica);
-    document.addEventListener('touchstart', iniciarMusica); // móviles
-    document.addEventListener('keydown', iniciarMusica);   // teclado
-    window.addEventListener('scroll', iniciarMusica);      // scroll
+    function limpiarListeners() {
+        document.removeEventListener('touchstart', desbloquearAudio);
+        document.removeEventListener('click', desbloquearAudio);
+        document.removeEventListener('keydown', desbloquearAudio);
+    }
+
+    // Escuchar interacciones válidas (touchstart en móvil, click en PC, keydown teclado)
+    document.addEventListener('touchstart', desbloquearAudio);
+    document.addEventListener('click', desbloquearAudio);
+    document.addEventListener('keydown', desbloquearAudio);
 });
 
 // =====================================================
@@ -104,4 +115,4 @@ window.addEventListener('error', function(e) {
 });
 
 console.log('🎀 ¡Bienvenido al sitio de los 15 años de Mariana!');
-console.log('🎵 La música se activará con el primer clic o scroll.');
+console.log('🎵 La música se activará con el primer toque o clic.');
